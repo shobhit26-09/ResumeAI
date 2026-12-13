@@ -130,12 +130,17 @@ function splitDegreeSchool(text) {
   return { degree: '', school: clean };
 }
 
+// A line of prose is a bullet even when the PDF lost its bullet glyph, which is common.
+const looksLikeProse = line => line.split(' ').filter(Boolean).length >= 6 || /[.;:]$/.test(line);
+
 // Groups a section's lines into entries: heading lines followed by their bullet lines.
 function groupBlocks(lines) {
   const blocks = [];
   let current = null;
   const start = line => { current = { head: line ? [line] : [], bullets: [] }; blocks.push(current); };
-  for (const line of lines) {
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    const nextHasDate = Boolean(lines[index + 1] && DATE_RANGE.test(lines[index + 1]));
     if (BULLET.test(line)) {
       if (!current) start('');
       current.bullets.push(stripBullet(line));
@@ -146,6 +151,8 @@ function groupBlocks(lines) {
     if (current.bullets.length || hasDate) {
       // "Remote" or "Bengaluru, India" printed under a date line still belongs to that entry.
       if (!current.bullets.length && hasDate && looksLikeLocation(line)) { current.head.push(line); continue; }
+      // Prose continues the entry; a short line, or one introducing a date, starts the next one.
+      if (looksLikeProse(line) && !nextHasDate && !DATE_RANGE.test(line)) { current.bullets.push(stripBullet(line)); continue; }
       start(line);
       continue;
     }
