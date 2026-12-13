@@ -1,0 +1,40 @@
+.importPanel { border: 1px solid #dce2e9; border-radius: 12px; padding: 18px; margin: 0 0 24px; background: #fafbfd; }
+.importHead { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.importHead h2 { margin: 0 0 5px; font-size: 15px; font-weight: 700; }
+.importHead p { font-size: 13px; line-height: 1.6; color: #526174; margin: 0; max-width: 520px; }
+.importHead > .btn { flex-shrink: 0; }
+.importActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+.importPaste { margin-top: 13px; }
+.importPaste label { display: block; font-size: 12px; font-weight: 600; color: #435268; margin-bottom: 6px; }
+.importPaste textarea { width: 100%; border: 1px solid #d8e0ec; border-radius: 8px; padding: 11px 12px; font: inherit; font-size: 13px; line-height: 1.6; color: #0f172a; background: #fff; resize: vertical; }
+.importPaste .btn { margin-top: 10px; }
+.importSource { font-size: 12px; color: #667389; margin: 16px 0 10px; }
+.importFields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin: 0; }
+.importFields > div { min-width: 0; }
+.importFields dt { font-size: 10px; letter-spacing: .8px; text-transform: uppercase; color: #7a8596; }
+.importFields dd { margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: #1c2735; overflow-wrap: anywhere; }
+.importWarnings { list-style: none; padding: 12px 14px; margin: 16px 0 0; background: #fff8ec; border: 1px solid #f0dcb4; border-radius: 9px; }
+.importWarnings li { font-size: 12px; line-height: 1.6; color: #6b4c11; }
+.importWarnings li + li { margin-top: 6px; }
+.importOther { margin-top: 18px; border-top: 1px solid #e5eaf1; padding-top: 15px; }
+.importOther h3 { font-size: 13px; font-weight: 700; margin: 0 0 5px; }
+.importOther p { font-size: 12px; line-height: 1.6; color: #526174; margin: 0 0 10px; }
+.importOther ul { list-style: none; padding: 0; margin: 0; }
+.importOther li + li { margin-top: 8px; }
+.importOther summary { font-size: 12px; font-weight: 600; color: #1c2735; cursor: pointer; }
+.importOther summary span { font-weight: 400; color: #7a8596; }
+.importOther pre { margin: 8px 0 0; padding: 10px 12px; background: #fff; border: 1px solid #e5eaf1; border-radius: 8px; font-size: 12px; line-height: 1.6; color: #344054; white-space: pre-wrap; overflow-wrap: anywhere; }
+.importConfirm { border: 1px solid #9cb9e8; background: #f7faff; padding: 16px; border-radius: 12px; margin-top: 15px; }
+.importConfirm h3 { font-size: 15px; margin: 0 0 7px; }
+.importConfirm p { font-size: 12px; line-height: 1.65; color: #475569; margin: 0; }
+.importNotice { font-size: 12px; line-height: 1.6; color: #1e429f; background: #eef6ff; border-radius: 8px; padding: 11px 12px; margin: 14px 0 0; }
+.importError { font-size: 12px; line-height: 1.6; color: #9b2525; margin: 12px 0 0; }
+.importPanel button:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 600px) {
+  .importPanel { padding: 15px; }
+  .importHead { flex-direction: column; gap: 12px; }
+  .importHead > .btn { width: 100%; }
+  .importFields { grid-template-columns: 1fr; }
+  .importActions .btn { width: 100%; }
+}
+@media print { .importPanel { display: none !important; } }
