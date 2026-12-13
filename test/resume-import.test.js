@@ -155,3 +155,26 @@ describe('import does not guess', () => {
     assert.equal(parseResumeText('x'.repeat(IMPORT_LIMITS.MAX_TEXT + 5000)).stats.lines >= 0, true);
   });
 });
+
+describe('import reads a PDF that lost its bullet glyphs', () => {
+  const result = parseResumeText(`PRIYA SHARMA
+Software Engineer
+priya.sharma@example.com | +91 98765 43210 | Pune, India
+
+EXPERIENCE
+Software Engineer at Acme Systems
+Jan 2022 - Present
+Remote
+Built a billing service in Go serving 2M requests a day
+Cut p99 latency from 800ms to 120ms by batching writes
+Intern, Data Labs
+Jun 2021 - Dec 2021
+Wrote ETL jobs in Python for a 30GB daily feed`);
+  it('keeps plain lines as bullets of the role above them', () => {
+    assert.equal(result.resume.experience.length, 2);
+    assert.equal(result.resume.experience[0].bullets.split('\n').length, 2);
+    assert.equal(result.resume.experience[0].location, 'Remote');
+    assert.equal(result.resume.experience[1].company, 'Data Labs');
+    assert.equal(result.resume.experience[1].bullets, 'Wrote ETL jobs in Python for a 30GB daily feed');
+  });
+});
