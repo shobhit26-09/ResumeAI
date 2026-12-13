@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Nav from "@/components/site/Nav";
 import Editor from "@/components/resume/Editor";
 import ResumeBackup from '@/components/resume/ResumeBackup.jsx';
+import ResumeImport from '@/components/resume/ResumeImport.jsx';
 import { ResumePaper } from "@/components/resume/ResumePaper";
 import { emptyResume, resumeToText, templates, useStoredResume } from "@/lib/resume";
 import { analyze } from "@/lib/ats";
@@ -13,6 +14,7 @@ export default function Builder() {
   const [scale, setScale] = useState(1);
   const stage = useRef<HTMLDivElement>(null);
   const nav = useNavigate();
+  const [params] = useSearchParams();
   const score = analyze(resumeToText(resume)).score;
   const hasContent = !!(resume.basics.name || resume.experience.some(e => e.role));
 
@@ -52,6 +54,7 @@ export default function Builder() {
           </div>
           {saveError && <p className="saveWarning" role="alert">{saveError}</p>}
           <ResumeBackup resume={resume} template={template} onRestore={data => { setResume(data.resume); setTemplate(data.template); }} />
+          <ResumeImport resume={resume} template={template} hasDraft={hasContent} autoOpen={params.get("import") === "1"} onApply={next => setResume(next)} />
           <Editor resume={resume} set={fn => setResume(fn)} />
           <p className="editFoot">Want feedback? <Link to="/analyzer?from=builder">Run the full ATS check</Link></p>
         </div>
@@ -66,4 +69,4 @@ export default function Builder() {
       <div className="printOnly"><ResumePaper data={resume} template={template} /></div>
     </div>
   );
-            }
+}
