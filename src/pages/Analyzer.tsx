@@ -4,6 +4,7 @@ import Nav from "@/components/site/Nav";
 import SiteFooter from "@/components/site/SiteFooter";
 import ReportView from "@/components/resume/Report";
 import { analyze, pdfToText, type Report } from "@/lib/ats";
+import { docxToText } from "@/lib/docx-text.js";
 import { loadResume, resumeToText } from "@/lib/resume";
 
 export default function Analyzer() {
@@ -30,10 +31,12 @@ export default function Analyzer() {
         const t = await pdfToText(f);
         if (t.trim().length < 50) throw new Error("scan");
         setText(t); setSource(f.name);
-      } else if (f.type.startsWith("text/") || f.name.endsWith(".txt")) { setText(await f.text()); setSource(f.name); }
+      } else if (f.name.toLowerCase().endsWith(".docx")) { setText(await docxToText(await f.arrayBuffer())); setSource(f.name); }
+      else if (f.type.startsWith("text/") || f.name.endsWith(".txt")) { setText(await f.text()); setSource(f.name); }
       else throw new Error("type");
     } catch (e) {
-      setError((e as Error).message === "scan" ? "We couldn't read text from this PDF. It may be a scanned image, which ATS software can't read either. Export a text PDF from Word, Google Docs or our builder." : (e as Error).message === "type" ? "Upload a PDF or a .txt file, or paste the text below." : "Couldn't open that file. Try another PDF or paste the text.");
+      const message = (e as Error).message;
+      setError(message === "scan" ? "We couldn't read text from this PDF. It may be a scanned image, which ATS software can't read either. Export a text PDF from Word, Google Docs or our builder." : message === "type" ? "Upload a PDF, a .docx or a .txt file, or paste the text below." : /^(This \.docx|That \.docx|This browser|This does not look)/.test(message) ? message : "Couldn't open that file. Try another PDF, .docx or .txt, or paste the text.");
     } finally { setBusy(false); }
   };
 
@@ -44,13 +47,13 @@ export default function Analyzer() {
     <div className="app">
       <Nav />
       <main className="page">
-        <div className="pageHead"><p className="eyebrow">ATS check</p><h1>See your resume the way a filter does.</h1><p>Upload a PDF and, optionally, paste the job description. You get a score with every point explained. Your file never leaves this browser.</p></div>
+        <div className="pageHead"><p className="eyebrow">ATS check</p><h1>See your resume the way a filter does.</h1><p>Upload a PDF or .docx and, optionally, paste the job description. You get a score with every point explained. Your file never leaves this browser.</p></div>
         <div className="checkGrid">
           <div className="card">
             <h2 className="cardTitle"><span>1</span>Your resume</h2>
             <div className={`drop ${drag ? "dragging" : ""} ${source ? "loaded" : ""}`} onDragOver={e => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={e => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files[0]; if (f) readFile(f); }} onClick={() => input.current?.click()} role="button" tabIndex={0} onKeyDown={e => { if (e.key === "Enter") input.current?.click(); }}>
-              <input ref={input} type="file" accept=".pdf,.txt,application/pdf,text/plain" hidden onChange={e => { const f = e.target.files?.[0]; if (f) readFile(f); e.target.value = ""; }} />
-              {busy ? <p><b>Reading your PDF…</b></p> : source ? <><p><b>{source}</b></p><span>{text.split(/\s+/).filter(Boolean).length} words read · click to replace</span></> : <><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M5 16v3h14v-3" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg><p><b>Drop your resume PDF</b> or click to browse</p><span>PDF or .txt</span></>}
+              <input ref={input} type="file" accept=".pdf,.txt,.docx,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden onChange={e => { const f = e.target.files?.[0]; if (f) readFile(f); e.target.value = ""; }} />
+              {busy ? <p><b>Reading your file…</b></p> : source ? <><p><b>{source}</b></p><span>{text.split(/\s+/).filter(Boolean).length} words read · click to replace</span></> : <><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M5 16v3h14v-3" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg><p><b>Drop your resume</b> or click to browse</p><span>PDF, .docx or .txt</span></>}
             </div>
             {error && <p className="error">{error}</p>}
             <details className="paste" open={!!text && !source}><summary>Or paste the text</summary><textarea rows={8} value={text} onChange={e => { setText(e.target.value); setSource(""); }} placeholder="Paste your resume text here" /></details>
