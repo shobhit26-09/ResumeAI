@@ -6,12 +6,15 @@ import ResumeBackup from '@/components/resume/ResumeBackup.jsx';
 import { ResumePaper } from "@/components/resume/ResumePaper";
 import { emptyResume, resumeToText, templates, useStoredResume } from "@/lib/resume";
 import { analyze } from "@/lib/ats";
+import { fitLabel, fitNote, fitTitle, pageFit } from "@/lib/page-fit.js";
 
 export default function Builder() {
   const { resume, setResume, template, setTemplate, savedAt, saving, saveError } = useStoredResume();
   const [tab, setTab] = useState<"edit" | "preview">("edit");
   const [scale, setScale] = useState(1);
   const stage = useRef<HTMLDivElement>(null);
+  const paper = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState<ReturnType<typeof pageFit> | null>(null);
   const nav = useNavigate();
   const score = analyze(resumeToText(resume)).score;
   const hasContent = !!(resume.basics.name || resume.experience.some(e => e.role));
@@ -22,6 +25,14 @@ export default function Builder() {
     ro.observe(el); return () => ro.disconnect();
   }, [tab]);
   useEffect(() => { document.title = "Builder · ResumeAI"; }, []);
+  useEffect(() => {
+    const el = paper.current; if (!el) return;
+    const measure = () => setFit(pageFit(el.scrollHeight));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const download = () => {
     const prev = document.title;
@@ -39,6 +50,7 @@ export default function Builder() {
           <div className="mobileTabs seg"><button className={tab === "edit" ? "on" : ""} onClick={() => setTab("edit")}>Edit</button><button className={tab === "preview" ? "on" : ""} onClick={() => setTab("preview")}>Preview</button></div>
           <div className="toolbarRight">
             <span className="saved" role="status">{saveError ? 'Not saved' : saving ? 'Saving...' : savedAt ? 'Saved on this device' : ''}</span>
+            {hasContent && fit && <span className={fit.pages > 1 ? "fitPill over" : "fitPill"} title={fitTitle(fit)}>{fitLabel(fit)}{fit.pages > 1 && <em>{fitNote(fit)}</em>}</span>}
             {hasContent && <button className="scorePill" onClick={() => nav("/analyzer?from=builder")} title="Open full ATS check"><i className={score >= 75 ? "good" : score >= 50 ? "mid" : "low"} />ATS {score}</button>}
             <button className="btn btnPrimary btnSm" onClick={download}>Download<span className="dlLong">&nbsp;PDF</span></button>
           </div>
@@ -58,7 +70,7 @@ export default function Builder() {
         <div className={`builderPreview ${tab === "preview" ? "" : "hideMobile"}`}>
           <div className="stage" ref={stage}>
             <div className="paperScale" style={{ zoom: scale }}>
-              <ResumePaper data={resume} template={template} placeholder />
+              <ResumePaper ref={paper} data={resume} template={template} placeholder />
             </div>
           </div>
         </div>
@@ -66,4 +78,4 @@ export default function Builder() {
       <div className="printOnly"><ResumePaper data={resume} template={template} /></div>
     </div>
   );
-            }
+}
