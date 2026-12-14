@@ -70,11 +70,14 @@ export default function Builder() {
         <div className={`builderPreview ${tab === "preview" ? "" : "hideMobile"}`}>
           <div className="stage" ref={stage}>
             <div className="paperScale" style={{ zoom: scale }}>
-              <ResumePaper ref={paper} data={resume} template={template} placeholder />
+              <ResumePaper data={resume} template={template} placeholder />
             </div>
           </div>
         </div>
       </main>
+      {/* Measured off-screen so the page count is right at every width, including when the
+          preview column is hidden on a narrow screen. */}
+      <div className="fitProbe" aria-hidden="true"><ResumePaper ref={paper} data={resume} template={template} placeholder /></div>
       <div className="printOnly"><ResumePaper data={resume} template={template} /></div>
     </div>
   );
