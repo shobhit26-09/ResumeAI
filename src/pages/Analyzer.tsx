@@ -44,7 +44,7 @@ export default function Analyzer() {
     <div className="app">
       <Nav />
       <main className="page">
-        <div className="pageHead"><p className="eyebrow">ATS check</p><h1>See your resume the way a filter does.</h1><p>Upload a PDF and, optionally, paste the job description. You get a score with every point explained. Your file never leaves this browser.</p></div>
+        <div className="pageHead"><p className="eyebrow">ATS check</p><h1>Check your resume against the rules a filter looks for.</h1><p>Upload a PDF and, optionally, paste the job description. You get a score with every point explained, from a fixed checklist rather than an applicant tracking system. Your file never leaves this browser.</p></div>
         <div className="checkGrid">
           <div className="card">
             <h2 className="cardTitle"><span>1</span>Your resume</h2>
