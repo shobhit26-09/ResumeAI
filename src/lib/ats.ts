@@ -49,8 +49,12 @@ export function analyze(text: string, job = ""): Report {
   const structureScore = clamp((found.experience ? 30 : 0) + (found.education ? 20 : 0) + (found.skills ? 20 : 0) + (found.summary ? 10 : 0) + (email ? 8 : 0) + (phone ? 7 : 0) + (link ? 5 : 0));
 
   // Impact
+  // Only guess at bullets when the resume has none. The old test was `length < 3`,
+  // which threw away real bullets from a two-bullet resume and scored the summary
+  // and skills lines instead: it then reported "0 of 2 bullets start with an action
+  // verb" for bullets that plainly did.
   let bullets = ls.filter(isBullet).map(stripBullet);
-  if (bullets.length < 3) bullets = ls.filter(l => l.split(/\s+/).length >= 6 && /^[A-Z]/.test(l) && !/@/.test(l));
+  if (bullets.length === 0) bullets = ls.filter(l => l.split(/\s+/).length >= 6 && /^[A-Z]/.test(l) && !/@/.test(l));
   const actionLed = bullets.filter(b => ACTION.includes(b.split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g, ""))).length;
   const quantified = bullets.filter(b => /\d/.test(b)).length;
   const weakHits = WEAK.filter(w => lower.includes(w));
