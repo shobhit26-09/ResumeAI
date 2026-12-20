@@ -17,7 +17,9 @@ const Icon = ({ s }: { s: Status }) => s === "pass"
   : <svg className="ci ci-fail" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8"/><path d="M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2" stroke="#fff" strokeWidth="1.7" strokeLinecap="round"/></svg>;
 
 export function Verdict({ score }: { score: number }) {
-  return <>{score >= 80 ? "Ready to send." : score >= 65 ? "Close. A few fixes will lift it." : score >= 45 ? "Needs work before you apply." : "Likely to be filtered out."}</>;
+  // These describe the checks that ran. They used to predict the outcome
+  // ("Ready to send", "Likely to be filtered out"), which no checklist can know.
+  return <>{score >= 80 ? "Strong on these checks." : score >= 65 ? "Mostly there. A few fixes will lift it." : score >= 45 ? "Several checks are failing." : "Many checks are failing."}</>;
 }
 
 export default function ReportView({ report, compact }: { report: Report; compact?: boolean }) {
@@ -26,8 +28,9 @@ export default function ReportView({ report, compact }: { report: Report; compac
       <div className="reportTop">
         <ScoreRing score={report.score} size={compact ? 104 : 132} />
         <div className="reportSummary">
-          <p className="eyebrow">ATS score</p>
+          <p className="eyebrow">Resume check score</p>
           <h3><Verdict score={report.score} /></h3>
+          <p className="reportNote">Scored by a fixed set of rules on structure, impact, keywords and readability. No applicant tracking system is consulted, so treat it as a checklist, not a prediction of an outcome.</p>
           <div className="bars">{report.categories.map(c => (
             <div className="bar" key={c.id}><span>{c.label}</span><i><em style={{ width: `${c.score}%` }} className={c.score >= 75 ? "good" : c.score >= 50 ? "mid" : "low"} /></i><b>{c.score}</b></div>
           ))}</div>
