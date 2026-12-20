@@ -71,7 +71,6 @@ export function analyze(text: string, job = ""): Report {
   // Keywords
   let kw: Report["keywords"];
   let keywordScore: number;
-  const has = (t: string) => new RegExp(`(^|[^a-z0-9])${t.replace(/[.+#/]/g, m => "\\" + m)}([^a-z0-9]|$)`, "i").test(lower);
   // "go", "rest" and "express" are ordinary English words as well: "go to market",
   // "the rest of the team", "express a view". Count them only when they are written
   // the way a stack list writes them.
@@ -93,7 +92,7 @@ export function analyze(text: string, job = ""): Report {
     (jl.match(/[a-z][a-z0-9+#.-]{2,}/g) || []).forEach(w => { w = w.replace(/[.-]+$/, ""); if (!STOP.has(w) && w.length > 3) freq[w] = (freq[w] || 0) + 1; });
     const common = Object.entries(freq).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).map(([w]) => w).slice(0, 12);
     const terms = Array.from(new Set([...skillTerms, ...common])).slice(0, 24);
-    const f = terms.filter(has), m = terms.filter(t => !has(t));
+    const f = terms.filter(hasSkill), m = terms.filter(t => !hasSkill(t));
     kw = { mode: "job", found: f, missing: m };
     keywordScore = clamp(pct(f.length, terms.length) * 100);
   } else {
