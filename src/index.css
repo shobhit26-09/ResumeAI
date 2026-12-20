@@ -124,7 +124,8 @@ textarea:focus, input:focus { outline: none; border-color: var(--blue); box-shad
 .reportTop { display: flex; gap: 28px; align-items: center; }
 .reportSummary { flex: 1; min-width: 0; }
 .reportSummary .eyebrow { margin-bottom: 4px; }
-.reportSummary h3 { font-size: 22px; font-weight: 600; margin-bottom: 16px; }
+.reportSummary h3 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+.reportNote { font-size: 12.5px; line-height: 1.5; color: var(--ink3); margin: 0 0 14px; max-width: 52ch; }
 .reportCompact .reportTop { gap: 18px; align-items: flex-start; }
 .reportCompact h3 { font-size: 15px; margin-bottom: 10px; }
 .reportCompact .bar { grid-template-columns: 78px 1fr 22px; font-size: 12px; }
