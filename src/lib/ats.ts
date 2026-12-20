@@ -49,8 +49,12 @@ export function analyze(text: string, job = ""): Report {
   const structureScore = clamp((found.experience ? 30 : 0) + (found.education ? 20 : 0) + (found.skills ? 20 : 0) + (found.summary ? 10 : 0) + (email ? 8 : 0) + (phone ? 7 : 0) + (link ? 5 : 0));
 
   // Impact
+  // Only guess at bullets when the resume has none. The old test was `length < 3`,
+  // which threw away real bullets from a two-bullet resume and scored the summary
+  // and skills lines instead: it then reported "0 of 2 bullets start with an action
+  // verb" for bullets that plainly did.
   let bullets = ls.filter(isBullet).map(stripBullet);
-  if (bullets.length < 3) bullets = ls.filter(l => l.split(/\s+/).length >= 6 && /^[A-Z]/.test(l) && !/@/.test(l));
+  if (bullets.length === 0) bullets = ls.filter(l => l.split(/\s+/).length >= 6 && /^[A-Z]/.test(l) && !/@/.test(l));
   const actionLed = bullets.filter(b => ACTION.includes(b.split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g, ""))).length;
   const quantified = bullets.filter(b => /\d/.test(b)).length;
   const weakHits = WEAK.filter(w => lower.includes(w));
@@ -68,9 +72,23 @@ export function analyze(text: string, job = ""): Report {
   let kw: Report["keywords"];
   let keywordScore: number;
   const has = (t: string) => new RegExp(`(^|[^a-z0-9])${t.replace(/[.+#/]/g, m => "\\" + m)}([^a-z0-9]|$)`, "i").test(lower);
+  // "go", "rest" and "express" are ordinary English words as well: "go to market",
+  // "the rest of the team", "express a view". Count them only when they are written
+  // the way a stack list writes them.
+  const AMBIGUOUS: Record<string, string> = { go: "Go", rest: "REST", express: "Express" };
+  const skillMatcher = (source: string, lowerSource: string) => (t: string) => {
+    const display = AMBIGUOUS[t];
+    if (display) {
+      const escaped = display.replace(/[.+#/]/g, m => "\\" + m);
+      return new RegExp(`(^|[^A-Za-z0-9])${escaped}([^A-Za-z0-9]|$)`).test(source);
+    }
+    const escaped = t.replace(/[.+#/]/g, m => "\\" + m);
+    return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i").test(lowerSource);
+  };
+  const hasSkill = skillMatcher(raw, lower);
   if (job.trim().length > 40) {
     const jl = job.toLowerCase();
-    const skillTerms = SKILLS.filter(s => new RegExp(`(^|[^a-z0-9])${s.replace(/[.+#/]/g, m => "\\" + m)}([^a-z0-9]|$)`).test(jl));
+    const skillTerms = SKILLS.filter(skillMatcher(job, jl));
     const freq: Record<string, number> = {};
     (jl.match(/[a-z][a-z0-9+#.-]{2,}/g) || []).forEach(w => { w = w.replace(/[.-]+$/, ""); if (!STOP.has(w) && w.length > 3) freq[w] = (freq[w] || 0) + 1; });
     const common = Object.entries(freq).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).map(([w]) => w).slice(0, 12);
@@ -79,7 +97,7 @@ export function analyze(text: string, job = ""): Report {
     kw = { mode: "job", found: f, missing: m };
     keywordScore = clamp(pct(f.length, terms.length) * 100);
   } else {
-    const f = Array.from(new Set(SKILLS.filter(has).map(s => s.replace(/^node$/, "node.js").replace(/^postgres$/, "postgresql"))));
+    const f = Array.from(new Set(SKILLS.filter(hasSkill).map(s => s.replace(/^node$/, "node.js").replace(/^postgres$/, "postgresql"))));
     kw = { mode: "skills", found: f, missing: [] };
     keywordScore = clamp(Math.min(f.length / 10, 1) * 85 + (found.skills ? 15 : 0));
   }
